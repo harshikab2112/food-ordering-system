@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="freshHubApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Order - FreshHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#173f35",
+              saffron: "#d95d39",
+              basil: "#2d6a4f"
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="bg-[#f7f5ef] text-slate-900" data-page="track" ng-controller="FoodController" ng-cloak>
+    <header id="siteHeader" class="sticky top-0 z-40 border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <a href="/" class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-lg bg-ink text-sm font-black text-white">FH</span>
+          <span>
+            <span class="block text-lg font-black leading-5">FreshHub</span>
+            <span class="text-xs font-semibold uppercase text-saffron">Track Order</span>
+          </span>
+        </a>
+        <nav class="hidden items-center gap-6 text-sm font-semibold text-slate-700 md:flex">
+          <a href="/">Menu</a>
+          <a href="/checkout">Checkout</a>
+          <a href="/track" class="text-saffron">Track Order</a>
+          <a href="/admin">Admin</a>
+          <a href="/login" ng-if="!currentUser">Login</a>
+          <button class="font-semibold text-red-600" type="button" ng-if="currentUser" ng-click="userLogout()">Logout</button>
+        </nav>
+        <button id="mobileMenuButton" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold md:hidden" type="button">
+          Menu
+        </button>
+      </div>
+      <div id="mobileMenu" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div class="mx-auto grid max-w-6xl gap-3 text-sm font-semibold">
+          <a href="/">Menu</a>
+          <a href="/checkout">Checkout</a>
+          <a href="/track">Track Order</a>
+          <a href="/admin">Admin</a>
+          <a href="/login" ng-if="!currentUser">Login</a>
+          <button class="text-left font-semibold text-red-600" type="button" ng-if="currentUser" ng-click="userLogout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-4xl px-4 py-8">
+      <section class="rounded-lg border border-slate-200 bg-white p-6">
+        <h1 class="text-3xl font-black text-ink">Track Order</h1>
+        <p class="mt-2 text-slate-600">Enter the order number you received after checkout.</p>
+
+        <form class="mt-6 flex flex-col gap-3 sm:flex-row" ng-submit="lookupOrder()">
+          <input
+            class="min-h-11 flex-1 rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-saffron"
+            type="text"
+            ng-model="orderLookup"
+            placeholder="Example: FH-123456-789"
+          />
+          <button class="rounded-lg bg-ink px-5 py-3 text-sm font-black text-white" type="submit">Track</button>
+        </form>
+        <p class="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" ng-if="lookupError">{{ lookupError }}</p>
+      </section>
+
+      <section class="mt-6 rounded-lg border border-slate-200 bg-white p-6" ng-if="lookupResult">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p class="text-sm font-bold text-slate-500">Order number</p>
+            <h2 class="mt-1 text-2xl font-black">{{ lookupResult.orderNumber }}</h2>
+          </div>
+          <span class="rounded-full bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700">{{ lookupResult.status }}</span>
+        </div>
+
+        <div class="mt-6 grid gap-3 sm:grid-cols-4">
+          <div class="rounded-lg border border-slate-200 p-3 text-center" ng-repeat="step in statusSteps">
+            <span
+              class="mx-auto grid h-8 w-8 place-items-center rounded-full text-sm font-black"
+              ng-class="statusReached(step, lookupResult) ? 'bg-basil text-white' : 'bg-slate-200 text-slate-500'"
+            >
+              {{ $index + 1 }}
+            </span>
+            <p class="mt-2 text-xs font-bold text-slate-600">{{ step }}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 space-y-3 border-t border-slate-200 pt-5">
+          <div class="flex justify-between text-sm" ng-repeat="item in lookupResult.items">
+            <span>{{ item.quantity }} x {{ item.name }}</span>
+            <strong>Rs. {{ item.price * item.quantity }}</strong>
+          </div>
+          <div class="flex justify-between border-t border-slate-200 pt-4 text-lg">
+            <span class="font-black">Total</span>
+            <strong>Rs. {{ lookupResult.total }}</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

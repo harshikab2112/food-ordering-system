@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Veg Supreme Sandwich",
+    "category": "Sandwiches",
+    "description": "Grilled multigrain sandwich with paneer, capsicum, onion, tomato, cheese, and mint chutney.",
+    "price": 179,
+    "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=80",
+    "rating": 4.6,
+    "prepTime": "14 min",
+    "spicyLevel": "Mild",
+    "tags": "Vegetarian, Grilled, Quick bite",
+    "isPopular": false
+  },
+  {
+    "name": "Chicken Biryani Box",
+    "category": "Biryani",
+    "description": "Aromatic basmati rice layered with spiced chicken, fried onions, raita, and salan.",
+    "price": 349,
+    "image": "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?auto=format&fit=crop&w=900&q=80",
+    "rating": 4.8,
+    "prepTime": "28 min",
+    "spicyLevel": "Medium",
+    "tags": "Biryani, Best seller, Non vegetarian",
+    "isPopular": true
+  },
+  {
+    "name": "Cold Coffee Frappe",
+    "category": "Drinks",
+    "description": "Chilled coffee blended with milk, cocoa, ice cream, and chocolate drizzle.",
+    "price": 149,
+    "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=80",
+    "rating": 4.5,
+    "prepTime": "7 min",
+    "spicyLevel": "None",
+    "tags": "Cold, Coffee, Sweet",
+    "isPopular": false
+  },
+  {
+    "name": "Mexican Rice Bowl",
+    "category": "Bowls",
+    "description": "Herbed rice, beans, grilled vegetables, salsa, sour cream, jalapenos, and crunchy nachos.",
+    "price": 269,
+    "image": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80",
+    "rating": 4.6,
+    "prepTime": "18 min",
+    "spicyLevel": "Medium",
+    "tags": "Vegetarian, Bowl, Filling",
+    "isPopular": true
+  },
+  {
+    "name": "Strawberry Cheesecake Cup",
+    "category": "Desserts",
+    "description": "Creamy cheesecake layered with biscuit crumble and strawberry compote.",
+    "price": 169,
+    "image": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=900&q=80",
+    "rating": 4.7,
+    "prepTime": "8 min",
+    "spicyLevel": "None",
+    "tags": "Dessert, Sweet, Creamy",
+    "isPopular": false
+  }
+]

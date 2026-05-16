@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="freshHubApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FreshHub - Food Ordering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#173f35",
+              saffron: "#d95d39",
+              basil: "#2d6a4f"
+            },
+            boxShadow: {
+              soft: "0 16px 40px rgba(15, 23, 42, 0.10)"
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="bg-[#f7f5ef] text-slate-900" data-page="home" ng-controller="FoodController" ng-cloak>
+    <header id="siteHeader" class="sticky top-0 z-40 border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <a href="/" class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-lg bg-ink text-sm font-black text-white">FH</span>
+          <span>
+            <span class="block text-lg font-black leading-5">FreshHub</span>
+            <span class="text-xs font-semibold uppercase text-saffron">Food Ordering</span>
+          </span>
+        </a>
+
+        <nav class="hidden items-center gap-6 text-sm font-semibold text-slate-700 md:flex">
+          <a href="/" class="text-saffron">Menu</a>
+          <a href="/checkout">Checkout</a>
+          <a href="/track">Track Order</a>
+          <a href="/admin">Admin</a>
+        </nav>
+
+        <div class="hidden items-center gap-3 md:flex">
+          <span class="text-sm font-bold text-slate-700" ng-if="currentUser">Hi, {{ currentUser.name }}</span>
+          <a href="/login" class="text-sm font-bold text-slate-700" ng-if="!currentUser">Login</a>
+          <a href="/signup" class="text-sm font-bold text-saffron" ng-if="!currentUser">Sign up</a>
+          <button class="text-sm font-bold text-red-600" type="button" ng-if="currentUser" ng-click="userLogout()">Logout</button>
+          <a href="/checkout" class="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-white">Cart ({{ cartCount() }})</a>
+        </div>
+
+        <button id="mobileMenuButton" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold md:hidden" type="button">
+          Menu
+        </button>
+      </div>
+      <div id="mobileMenu" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div class="mx-auto grid max-w-6xl gap-3 text-sm font-semibold">
+          <a href="/">Menu</a>
+          <a href="/checkout">Checkout</a>
+          <a href="/track">Track Order</a>
+          <a href="/admin">Admin</a>
+          <a href="/login" ng-if="!currentUser">Login</a>
+          <a href="/signup" ng-if="!currentUser">Sign up</a>
+          <button class="text-left font-semibold text-red-600" type="button" ng-if="currentUser" ng-click="userLogout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="border-b border-slate-200 bg-white">
+        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[1fr_380px] lg:py-10">
+          <div class="flex flex-col justify-center">
+            <p class="text-sm font-black uppercase text-saffron">Simple food ordering system</p>
+            <h1 class="mt-3 max-w-2xl text-4xl font-black leading-tight text-ink">Fresh food delivered to your door.</h1>
+            <p class="mt-4 max-w-2xl leading-7 text-slate-600">
+              Select items from the menu, add them to your cart, and place an order using a MongoDB-ready backend.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href="#menu" class="rounded-lg bg-saffron px-5 py-3 text-sm font-black text-white">View Menu</a>
+              <a href="/checkout" class="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-800">Go to Cart</a>
+            </div>
+          </div>
+
+          <img
+            class="h-72 w-full rounded-lg object-cover shadow-soft"
+            src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80"
+            alt="Fresh food on a table"
+          />
+        </div>
+      </section>
+
+      <section id="menu" class="mx-auto max-w-6xl px-4 py-8">
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 class="text-3xl font-black text-ink">Menu</h2>
+            <p class="mt-2 text-slate-600">Search or choose a category.</p>
+          </div>
+          <form class="flex w-full max-w-lg gap-3" ng-submit="searchMenu()">
+            <input
+              class="min-h-11 flex-1 rounded-lg border border-slate-300 px-4 text-sm outline-none focus:border-saffron focus:ring-2 focus:ring-orange-100"
+              type="search"
+              ng-model="searchText"
+              ng-change="searchMenu()"
+              placeholder="Search food..."
+            />
+            <button class="rounded-lg bg-ink px-4 py-2 text-sm font-black text-white" type="submit">Search</button>
+          </form>
+        </div>
+
+        <div class="mt-5 flex gap-3 overflow-x-auto pb-2">
+          <button
+            class="menu-chip shrink-0 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-bold"
+            ng-class="{ 'is-active': activeCategory === category }"
+            ng-repeat="category in categories"
+            ng-click="setCategory(category)"
+            type="button"
+          >
+            {{ category }}
+          </button>
+        </div>
+
+        <p class="mt-5 rounded-lg bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800" ng-if="feedback">
+          {{ feedback }}
+        </p>
+
+        <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" ng-if="!loadingMenu && menu.length">
+          <article class="food-card overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm" ng-repeat="item in menu">
+            <img class="food-image w-full" ng-src="{{ item.image }}" alt="{{ item.name }}" />
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs font-black uppercase text-saffron">{{ item.category }}</p>
+                  <h3 class="mt-1 text-xl font-black text-ink">{{ item.name }}</h3>
+                </div>
+                <strong class="shrink-0 rounded-lg bg-slate-100 px-3 py-2 text-sm">Rs. {{ item.price }}</strong>
+              </div>
+              <p class="mt-3 min-h-20 leading-7 text-slate-600">{{ item.description }}</p>
+              <div class="mt-4 flex items-center justify-between text-sm font-semibold text-slate-500">
+                <span>{{ item.rating }} rating</span>
+                <span>{{ item.prepTime }}</span>
+              </div>
+              <button
+                class="mt-5 min-h-11 w-full rounded-lg bg-saffron px-4 py-3 text-sm font-black text-white"
+                type="button"
+                ng-click="addToCart(item)"
+              >
+                Add to Cart
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-6 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center" ng-if="!loadingMenu && menu.length === 0">
+          <h3 class="text-xl font-black">No items found</h3>
+          <p class="mt-2 text-slate-600">Try another category or search term.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white px-4 py-5 text-center text-sm text-slate-500">
+      FreshHub Food Ordering System
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

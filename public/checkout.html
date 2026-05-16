@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="freshHubApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout - FreshHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#173f35",
+              saffron: "#d95d39"
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="bg-[#f7f5ef] text-slate-900" data-page="checkout" ng-controller="FoodController" ng-cloak>
+    <header id="siteHeader" class="sticky top-0 z-40 border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <a href="/" class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-lg bg-ink text-sm font-black text-white">FH</span>
+          <span>
+            <span class="block text-lg font-black leading-5">FreshHub</span>
+            <span class="text-xs font-semibold uppercase text-saffron">Checkout</span>
+          </span>
+        </a>
+        <nav class="hidden items-center gap-6 text-sm font-semibold text-slate-700 md:flex">
+          <a href="/">Menu</a>
+          <a href="/checkout" class="text-saffron">Checkout</a>
+          <a href="/track">Track Order</a>
+          <a href="/admin">Admin</a>
+          <a href="/login" ng-if="!currentUser">Login</a>
+          <span class="text-saffron" ng-if="currentUser">{{ currentUser.name }}</span>
+          <button class="font-semibold text-red-600" type="button" ng-if="currentUser" ng-click="userLogout()">Logout</button>
+        </nav>
+        <button id="mobileMenuButton" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold md:hidden" type="button">
+          Menu
+        </button>
+      </div>
+      <div id="mobileMenu" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div class="mx-auto grid max-w-6xl gap-3 text-sm font-semibold">
+          <a href="/">Menu</a>
+          <a href="/checkout">Checkout</a>
+          <a href="/track">Track Order</a>
+          <a href="/admin">Admin</a>
+          <a href="/login" ng-if="!currentUser">Login</a>
+          <button class="text-left font-semibold text-red-600" type="button" ng-if="currentUser" ng-click="userLogout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[0.9fr_1.1fr]">
+      <section class="rounded-lg border border-slate-200 bg-white p-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h1 class="text-3xl font-black text-ink">Your Cart</h1>
+            <p class="mt-2 text-slate-600">Review items before placing the order.</p>
+          </div>
+          <button class="text-sm font-bold text-red-600" type="button" ng-click="clearCart()" ng-if="cart.length">Clear</button>
+        </div>
+
+        <div class="mt-6 rounded-lg bg-slate-50 p-6 text-center" ng-if="!cart.length">
+          <h2 class="text-xl font-black">Cart is empty</h2>
+          <p class="mt-2 text-slate-600">Go back to the menu and add food items.</p>
+          <a href="/" class="mt-4 inline-block rounded-lg bg-saffron px-5 py-3 text-sm font-black text-white">View Menu</a>
+        </div>
+
+        <div class="mt-6 grid gap-4" ng-if="cart.length">
+          <article class="grid grid-cols-[80px_1fr] gap-4 border-b border-slate-100 pb-4" ng-repeat="item in cart">
+            <img class="h-20 w-20 rounded-lg object-cover" ng-src="{{ item.image }}" alt="{{ item.name }}" />
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h2 class="font-black">{{ item.name }}</h2>
+                  <p class="mt-1 text-sm text-slate-600">Rs. {{ item.price }}</p>
+                </div>
+                <button class="text-sm font-bold text-slate-400 hover:text-red-600" type="button" ng-click="removeFromCart(item)">
+                  Remove
+                </button>
+              </div>
+              <div class="mt-3 flex items-center justify-between">
+                <div class="flex items-center rounded-lg border border-slate-200">
+                  <button class="h-9 w-9 font-black" type="button" ng-click="decreaseQuantity(item)">-</button>
+                  <span class="grid h-9 w-10 place-items-center border-x border-slate-200 text-sm font-black">{{ item.quantity }}</span>
+                  <button class="h-9 w-9 font-black" type="button" ng-click="increaseQuantity(item)">+</button>
+                </div>
+                <strong>Rs. {{ item.price * item.quantity }}</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-6 space-y-3 text-sm" ng-if="cart.length">
+          <div class="flex justify-between">
+            <span>Subtotal</span>
+            <strong>Rs. {{ subtotal() }}</strong>
+          </div>
+          <div class="flex justify-between">
+            <span>Delivery</span>
+            <strong>{{ deliveryFee() === 0 ? "Free" : "Rs. " + deliveryFee() }}</strong>
+          </div>
+          <div class="flex justify-between">
+            <span>GST 5%</span>
+            <strong>Rs. {{ tax() }}</strong>
+          </div>
+          <div class="flex justify-between border-t border-slate-200 pt-4 text-lg">
+            <span class="font-black">Total</span>
+            <strong>Rs. {{ total() }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-lg border border-slate-200 bg-white p-5">
+        <h2 class="text-3xl font-black text-ink">Delivery Details</h2>
+        <p class="mt-2 text-slate-600">Fill simple customer information to place the order.</p>
+        <p class="mt-2 rounded-lg bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700" ng-if="currentUser">
+          Checkout details are filled from your account.
+        </p>
+        <p class="mt-2 rounded-lg bg-orange-50 px-4 py-3 text-sm font-semibold text-orange-800" ng-if="!currentUser">
+          You can checkout as guest, or <a class="underline" href="/login">login</a> to reuse your saved details.
+        </p>
+
+        <form class="mt-6 grid gap-4" ng-submit="placeOrder()">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="grid gap-2 text-sm font-bold">
+              Full name
+              <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="text" ng-model="checkout.customer.name" required />
+            </label>
+            <label class="grid gap-2 text-sm font-bold">
+              Phone
+              <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="tel" ng-model="checkout.customer.phone" required />
+            </label>
+          </div>
+          <label class="grid gap-2 text-sm font-bold">
+            Email
+            <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="email" ng-model="checkout.customer.email" />
+          </label>
+          <label class="grid gap-2 text-sm font-bold">
+            Address
+            <textarea class="min-h-28 rounded-lg border border-slate-300 px-4 py-3 font-normal outline-none focus:border-saffron" ng-model="checkout.customer.address" required></textarea>
+          </label>
+          <label class="grid gap-2 text-sm font-bold">
+            Notes
+            <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="text" ng-model="checkout.customer.notes" placeholder="Optional" />
+          </label>
+          <label class="grid gap-2 text-sm font-bold">
+            Payment method
+            <select class="min-h-11 rounded-lg border border-slate-300 bg-white px-4 font-normal outline-none focus:border-saffron" ng-model="checkout.paymentMethod">
+              <option>Cash on Delivery</option>
+              <option>UPI</option>
+              <option>Card</option>
+            </select>
+          </label>
+
+          <p class="rounded-lg bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800" ng-if="feedback">{{ feedback }}</p>
+
+          <button
+            class="min-h-12 rounded-lg bg-saffron px-5 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-slate-300"
+            type="submit"
+            ng-disabled="cart.length === 0 || orderSubmitting"
+          >
+            {{ orderSubmitting ? "Placing Order..." : "Place Order" }}
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <div id="successModal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/70 p-4">
+      <div class="mx-auto mt-20 max-w-md rounded-lg bg-white p-6 shadow-soft">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-sm font-black uppercase text-emerald-700">Order placed</p>
+            <h2 class="mt-2 text-2xl font-black text-ink">Thank you!</h2>
+          </div>
+          <button class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-black" type="button" ng-click="closeSuccessModal()">Close</button>
+        </div>
+        <p class="mt-4 leading-7 text-slate-600">
+          Your order number is <strong class="text-ink">{{ latestOrder.orderNumber }}</strong>.
+        </p>
+        <a href="/track" class="mt-5 block rounded-lg bg-ink px-4 py-3 text-center text-sm font-black text-white">Track Order</a>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

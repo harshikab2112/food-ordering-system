@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="freshHubApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Login - FreshHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#173f35",
+              saffron: "#d95d39"
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="bg-[#f7f5ef] text-slate-900" data-page="login" ng-controller="FoodController" ng-cloak>
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <a href="/" class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-lg bg-ink text-sm font-black text-white">FH</span>
+          <span>
+            <span class="block text-lg font-black leading-5">FreshHub</span>
+            <span class="text-xs font-semibold uppercase text-saffron">User Login</span>
+          </span>
+        </a>
+        <a href="/signup" class="text-sm font-bold text-saffron">Create account</a>
+      </div>
+    </header>
+
+    <main class="mx-auto grid min-h-[calc(100vh-74px)] max-w-md place-items-center px-4 py-10">
+      <section class="w-full rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <h1 class="text-3xl font-black text-ink">Login</h1>
+        <p class="mt-2 text-slate-600">Login to save your checkout details.</p>
+
+        <form class="mt-6 grid gap-4" ng-submit="userLogin()">
+          <label class="grid gap-2 text-sm font-bold">
+            Email
+            <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="email" ng-model="userLoginForm.email" required />
+          </label>
+          <label class="grid gap-2 text-sm font-bold">
+            Password
+            <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="password" ng-model="userLoginForm.password" required />
+          </label>
+
+          <p class="rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" ng-if="userLoginError">
+            {{ userLoginError }}
+          </p>
+
+          <button class="min-h-11 rounded-lg bg-saffron px-5 py-3 text-sm font-black text-white" type="submit">
+            Login
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

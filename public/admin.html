@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="freshHubApp">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin - FreshHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#173f35",
+              saffron: "#d95d39"
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="bg-[#f7f5ef] text-slate-900" data-page="admin" ng-controller="FoodController" ng-cloak>
+    <header id="siteHeader" class="sticky top-0 z-40 border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <a href="/" class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-lg bg-ink text-sm font-black text-white">FH</span>
+          <span>
+            <span class="block text-lg font-black leading-5">FreshHub</span>
+            <span class="text-xs font-semibold uppercase text-saffron">Admin</span>
+          </span>
+        </a>
+        <nav class="hidden items-center gap-6 text-sm font-semibold text-slate-700 md:flex">
+          <a href="/">Menu</a>
+          <a href="/checkout">Checkout</a>
+          <a href="/track">Track Order</a>
+          <a href="/admin" class="text-saffron">Admin</a>
+          <button class="font-semibold text-red-600" type="button" ng-click="adminLogout()">Logout</button>
+        </nav>
+        <button id="mobileMenuButton" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold md:hidden" type="button">
+          Menu
+        </button>
+      </div>
+      <div id="mobileMenu" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div class="mx-auto grid max-w-6xl gap-3 text-sm font-semibold">
+          <a href="/">Menu</a>
+          <a href="/checkout">Checkout</a>
+          <a href="/track">Track Order</a>
+          <a href="/admin">Admin</a>
+          <button class="text-left font-semibold text-red-600" type="button" ng-click="adminLogout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-8">
+      <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-3xl font-black text-ink">Admin Dashboard</h1>
+          <p class="mt-2 text-slate-600">View orders and update their status.</p>
+        </div>
+        <button class="w-fit rounded-lg bg-ink px-5 py-3 text-sm font-black text-white" type="button" ng-click="refreshAdmin()">
+          Refresh
+        </button>
+      </section>
+
+      <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+        <h2 class="text-2xl font-black text-ink">Add Menu Item</h2>
+        <p class="mt-2 text-sm text-slate-600">New items are saved in MongoDB and appear on the menu page.</p>
+
+        <form class="mt-5 grid gap-4" ng-submit="saveMenuItem()">
+          <div class="grid gap-4 md:grid-cols-2">
+            <label class="grid gap-2 text-sm font-bold">
+              Food name
+              <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="text" ng-model="newMenuItem.name" required />
+            </label>
+            <label class="grid gap-2 text-sm font-bold">
+              Category
+              <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="text" ng-model="newMenuItem.category" placeholder="Pizza, Drinks, Sides..." required />
+            </label>
+          </div>
+
+          <label class="grid gap-2 text-sm font-bold">
+            Description
+            <textarea class="min-h-24 rounded-lg border border-slate-300 px-4 py-3 font-normal outline-none focus:border-saffron" ng-model="newMenuItem.description" required></textarea>
+          </label>
+
+          <div class="grid gap-4 md:grid-cols-3">
+            <label class="grid gap-2 text-sm font-bold">
+              Price
+              <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="number" min="1" ng-model="newMenuItem.price" required />
+            </label>
+            <label class="grid gap-2 text-sm font-bold">
+              Prep time
+              <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="text" ng-model="newMenuItem.prepTime" />
+            </label>
+            <label class="grid gap-2 text-sm font-bold">
+              Spice level
+              <select class="min-h-11 rounded-lg border border-slate-300 bg-white px-4 font-normal outline-none focus:border-saffron" ng-model="newMenuItem.spicyLevel" ng-options="level for level in spicyLevels"></select>
+            </label>
+          </div>
+
+          <label class="grid gap-2 text-sm font-bold">
+            Image URL
+            <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="url" ng-model="newMenuItem.image" placeholder="https://..." required />
+          </label>
+
+          <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+            <label class="grid gap-2 text-sm font-bold">
+              Tags
+              <input class="min-h-11 rounded-lg border border-slate-300 px-4 font-normal outline-none focus:border-saffron" type="text" ng-model="newMenuItem.tags" placeholder="Vegetarian, Spicy, Popular" />
+            </label>
+            <label class="flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-bold">
+              <input type="checkbox" ng-model="newMenuItem.isPopular" />
+              Popular
+            </label>
+          </div>
+
+          <p class="rounded-lg bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800" ng-if="feedback">{{ feedback }}</p>
+
+          <div class="flex flex-wrap gap-3">
+            <button class="w-fit rounded-lg bg-saffron px-5 py-3 text-sm font-black text-white disabled:bg-slate-300" type="submit" ng-disabled="menuSaving">
+              {{ menuSaving ? "Saving..." : editingMenuSlug ? "Update Item" : "Add Item" }}
+            </button>
+            <button class="w-fit rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700" type="button" ng-if="editingMenuSlug" ng-click="cancelMenuEdit()">
+              Cancel Edit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 class="text-2xl font-black text-ink">Manage Menu</h2>
+            <p class="mt-2 text-sm text-slate-600">Edit or delete food items already saved in MongoDB.</p>
+          </div>
+        </div>
+
+        <div class="mt-5 grid gap-4 md:grid-cols-2">
+          <article class="rounded-lg border border-slate-200 p-4" ng-repeat="item in adminMenu">
+            <div class="grid grid-cols-[88px_1fr] gap-4">
+              <img class="h-20 w-20 rounded-lg object-cover" ng-src="{{ item.image }}" alt="{{ item.name }}" />
+              <div>
+                <p class="text-xs font-black uppercase text-saffron">{{ item.category }}</p>
+                <h3 class="mt-1 font-black text-ink">{{ item.name }}</h3>
+                <p class="mt-1 text-sm text-slate-600">Rs. {{ item.price }} · {{ item.prepTime }}</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <button class="rounded-lg bg-ink px-3 py-2 text-xs font-black text-white" type="button" ng-click="editMenuItem(item)">
+                    Edit
+                  </button>
+                  <button class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700" type="button" ng-click="deleteMenuItem(item)">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <article class="rounded-lg border border-slate-200 bg-white p-5">
+          <p class="text-xs font-black uppercase text-slate-500">Menu items</p>
+          <strong class="mt-2 block text-3xl font-black">{{ adminSummary.menuItems }}</strong>
+        </article>
+        <article class="rounded-lg border border-slate-200 bg-white p-5">
+          <p class="text-xs font-black uppercase text-slate-500">Orders</p>
+          <strong class="mt-2 block text-3xl font-black">{{ adminSummary.orders }}</strong>
+        </article>
+        <article class="rounded-lg border border-slate-200 bg-white p-5">
+          <p class="text-xs font-black uppercase text-slate-500">Active</p>
+          <strong class="mt-2 block text-3xl font-black">{{ adminSummary.activeOrders }}</strong>
+        </article>
+        <article class="rounded-lg border border-slate-200 bg-white p-5">
+          <p class="text-xs font-black uppercase text-slate-500">Revenue</p>
+          <strong class="mt-2 block text-3xl font-black">Rs. {{ adminSummary.revenue }}</strong>
+        </article>
+      </section>
+
+      <section class="mt-6 rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center" ng-if="!adminLoading && adminOrders.length === 0">
+        <h2 class="text-xl font-black">No orders yet</h2>
+        <p class="mt-2 text-slate-600">Orders will appear here after checkout.</p>
+      </section>
+
+      <section class="mt-6 grid gap-4" ng-if="adminOrders.length">
+        <article class="rounded-lg border border-slate-200 bg-white p-5" ng-repeat="order in adminOrders">
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+              <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-black">{{ order.orderNumber }}</h2>
+                <span class="rounded-full px-3 py-1 text-xs font-black" ng-class="statusClass(order.status)">
+                  {{ order.status }}
+                </span>
+              </div>
+              <p class="mt-2 text-sm text-slate-500">{{ order.createdAt | date:'medium' }}</p>
+              <p class="mt-3 font-bold">{{ order.customer.name }} - {{ order.customer.phone }}</p>
+              <p class="mt-1 text-sm leading-6 text-slate-600">{{ order.customer.address }}</p>
+            </div>
+
+            <label class="grid min-w-64 gap-2 text-sm font-bold">
+              Status
+              <select
+                class="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-saffron"
+                ng-model="order.status"
+                ng-options="status for status in statusOptions"
+                ng-change="updateOrderStatus(order)"
+              ></select>
+            </label>
+          </div>
+
+          <div class="mt-5 grid gap-3 border-t border-slate-100 pt-4 md:grid-cols-[1fr_auto] md:items-end">
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold" ng-repeat="item in order.items">
+                {{ item.quantity }} x {{ item.name }}
+              </span>
+            </div>
+            <strong class="text-lg">Rs. {{ order.total }}</strong>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
